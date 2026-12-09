@@ -1,0 +1,38 @@
+name: WIREPROOF CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" pydantic pytest ruff httpx
+          pip install -e . --no-deps
+
+      - name: Run full verification gate
+        run: bash scripts/verify_all.sh
+
+      - name: Upload SARIF and SBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wireproof-v1-compliance
+          path: |
+            wireproof-hostile.sarif
+            compliance/sbom.cdx.json
+            compliance/provenance.sha256

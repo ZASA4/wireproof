@@ -1,0 +1,21 @@
+{
+  "name": "WIREPROOF",
+  "version": "1.0.0",
+  "aesthetic": "Braun-Atelier Ceramic Daylight & OLED Precision Instrument",
+  "colors": {
+    "bg_ceramic": "#F5F5F2",
+    "surface_white": "#FFFFFF",
+    "surface_aluminum": "#EAECEF",
+    "border_hairline": "#D8DCE3",
+    "ink_primary": "#121417",
+    "ink_muted": "#5B6270",
+    "accent_cobalt": "#0052FF",
+    "status_vermilion": "#E53935",
+    "status_jade": "#00A86B",
+    "dark_oled_bg": "#000000"
+  },
+  "fonts": {
+    "ui": "Inter",
+    "mono": "JetBrains Mono"
+  }
+}

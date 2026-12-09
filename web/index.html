@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WIREPROOF v1.0.0 // MCP Wire Proxy &amp; Kernel Workbench</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP 44px PRECISION INSTRUMENT RAIL -->
+    <header class="top-rail">
+      <div class="brand-cluster">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="M7 12h4l2-3 2 6 2-3h2"/>
+        </svg>
+        <span class="mono">WIREPROOF v1.0.0</span>
+        <span class="led-pill mono">
+          <span id="kernel-led" class="led-dot"></span>
+          <span id="kernel-label">XNU SEATBELT</span>
+        </span>
+      </div>
+
+      <div class="telemetry-strip mono">
+        <span>RAM <strong id="tel-ram">--</strong></span>
+        <span>THERMAL <strong id="tel-thermal">--</strong></span>
+        <span>SAVED <strong id="tel-saved">0</strong> tok</span>
+        <span>C++20 <strong id="tel-backend">--</strong></span>
+      </div>
+
+      <nav class="segmented" aria-label="Primary Modes">
+        <button class="active" data-view="wiretap" data-i18n="tab_wiretap">Wiretap</button>
+        <button data-view="auditor" data-i18n="tab_auditor">Auditor</button>
+        <button data-view="doctor" data-i18n="tab_doctor">Quota Doctor</button>
+        <button data-view="recorder" data-i18n="tab_recorder">Flight Recorder</button>
+      </nav>
+
+      <div class="rail-actions">
+        <button id="btn-cmdk" class="btn mono" title="Command Palette">⌘K</button>
+        <button id="btn-plain" class="btn" data-i18n="btn_plain">Plain / الشرح المبسط</button>
+        <button id="btn-lang" class="btn mono">AR / EN</button>
+        <button id="btn-theme" class="btn">OLED</button>
+        <button id="btn-qr" class="btn btn-primary" data-i18n="btn_qr">Pair QR</button>
+        <button id="btn-freeze" class="btn btn-danger" data-i18n="btn_freeze">Freeze</button>
+      </div>
+    </header>
+
+    <!-- 3-ZONE WORKSPACE -->
+    <div class="workspace-body">
+      <!-- LEFT 220px SIDEBAR RAIL -->
+      <aside class="sidebar-rail">
+        <div>
+          <div class="rail-section-title" data-i18n="sec_targets">Session Targets</div>
+          <div class="target-list">
+            <button class="target-btn active" id="sim-hardened">
+              <span>Hardened Server</span><span class="mono tag tag-allow">A+</span>
+            </button>
+            <button class="target-btn" id="sim-hostile">
+              <span>Hostile Server</span><span class="mono tag tag-blocked">F</span>
+            </button>
+            <button class="target-btn" id="btn-jump-cmd">
+              <span>Custom --cmd</span><span class="mono">CLI</span>
+            </button>
+            <button class="target-btn" id="btn-jump-repo">
+              <span>Local --repo</span><span class="mono">AST</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="gauge-box">
+          <div class="rail-section-title" data-i18n="sec_readiness">M8ven / OpenAI Readiness</div>
+          <div id="gauge-score" class="gauge-score mono">--</div>
+          <div id="gauge-label" class="mono" style="font-size:11px;color:var(--muted)">Ready to audit</div>
+          <div class="gauge-bar"><div id="gauge-fill" class="gauge-bar-fill"></div></div>
+        </div>
+
+        <div>
+          <div class="rail-section-title" data-i18n="sec_locks">Pinned Locks</div>
+          <div id="locks-list" class="mono" style="font-size:11px;color:var(--muted)">
+            .wireproof.lock.json (SHA-256)
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER MASTER-DETAIL CANVAS -->
+      <main class="main-canvas">
+        <!-- WIRETAP VIEW -->
+        <section id="view-wiretap" class="view-panel active">
+          <div class="split-canvas">
+            <div class="master-pane" id="master-pane">
+              <div id="empty-state" class="empty-hardware">
+                <img src="/assets/hero-inline-tap.png" alt="WIREPROOF Inline Security Tap">
+                <div>
+                  <h3 style="margin:0 0 6px 0;" data-i18n="empty_title">Inline MCP Wiretap Armed</h3>
+                  <p style="margin:0 0 12px 0;color:var(--muted);max-width:380px;" data-i18n="empty_desc">
+                    Trigger a Hardened or Hostile simulation or wrap a live MCP stdio server to inspect every JSON-RPC frame in real time.
+                  </p>
+                  <button class="btn btn-primary" id="btn-run-hostile-now" data-i18n="btn_sim_hostile">Run Hostile Attack Simulation</button>
+                </div>
+              </div>
+              <table id="packet-table" class="packet-table" style="display:none;">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Dir</th>
+                    <th>Method</th>
+                    <th>Tool</th>
+                    <th>C++20 µs</th>
+                    <th>Pruned</th>
+                    <th>Verdict</th>
+                  </tr>
+                </thead>
+                <tbody id="packet-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="inspector-drawer">
+              <div class="inspector-tabs">
+                <button class="active" data-tab="diff" data-i18n="ins_diff">Pruned vs Raw Diff</button>
+                <button data-tab="plain" data-i18n="ins_plain">Plain-Language</button>
+                <button data-tab="json" data-i18n="ins_json">JSON-RPC Tree</button>
+                <button data-tab="patch" data-i18n="ins_patch">Copy-Paste Fix Patch</button>
+              </div>
+              <div id="inspector-content" class="inspector-body">
+                <pre class="code-pane">Select a wire packet (↑ / ↓) to inspect structural diff, plain explanation, or remediation patch.</pre>
+              </div>
+              <div class="seal-footer">
+                <span class="mono">WIREPROOF v1.0.0 // ZERO-STDOUT-POLLUTION // C++20 O(N)</span>
+                <img src="/assets/badge-mcp-verified.png" alt="WIREPROOF Kernel Sealed">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AUDITOR VIEW -->
+        <section id="view-auditor" class="view-panel">
+          <div class="panel-scroll">
+            <div class="toolbar-row">
+              <select id="audit-mode" class="btn">
+                <option value="live">Live Server (--cmd / Preset)</option>
+                <option value="repo">Static Repo (--repo AST/TS)</option>
+              </select>
+              <input id="audit-input" class="input-text" value="." placeholder="Enter MCP command or local repo path">
+              <button id="btn-audit-run" class="btn btn-primary">Run Audit</button>
+              <button id="btn-audit-hostile" class="btn">Audit Hostile Fixture</button>
+              <button id="btn-audit-sarif" class="btn">Export SARIF 2.1.0</button>
+            </div>
+            <div id="audit-output" class="code-pane">Run a Live or Static Repo audit to inspect OpenAI/M8ven hints, Unicode Tag checks, and per-tool test coverage.</div>
+          </div>
+        </section>
+
+        <!-- QUOTA DOCTOR VIEW -->
+        <section id="view-doctor" class="view-panel">
+          <div class="panel-scroll">
+            <div class="toolbar-row">
+              <input id="doc-workspace" class="input-text" value="." placeholder="Workspace path to scan">
+              <button id="btn-doc-scan" class="btn btn-primary">Scan Bloat &amp; Cold-Start Tax</button>
+            </div>
+            <div class="toolbar-row">
+              <input id="wrap-name" class="input-text" style="max-width:160px;" value="my-mcp" placeholder="Server name">
+              <input id="wrap-cmd" class="input-text" value="npx -y @modelcontextprotocol/server-filesystem ." placeholder="Original MCP command">
+              <button id="btn-wrap-gen" class="btn">Generate wrap-config</button>
+            </div>
+            <pre id="doctor-output" class="code-pane">Quota Doctor redacts all MCP config env values in memory and estimates cold-start token tax.</pre>
+          </div>
+        </section>
+
+        <!-- FLIGHT RECORDER VIEW -->
+        <section id="view-recorder" class="view-panel">
+          <div class="panel-scroll">
+            <div class="toolbar-row">
+              <button id="btn-rec-refresh" class="btn btn-primary">Refresh Forensic Log</button>
+              <button id="btn-rec-download" class="btn">Download Flight Record JSON</button>
+              <button id="btn-bench-run" class="btn">Run 2MB C++20 Benchmark</button>
+            </div>
+            <pre id="recorder-output" class="code-pane">Flight Recorder stores secret-redacted wire events and hardware approvals in SQLite WAL.</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ⌘K COMMAND PALETTE -->
+  <div id="modal-cmdk" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong class="mono">COMMAND PALETTE // ⌘K</strong>
+        <button class="btn" id="close-cmdk">ESC</button>
+      </div>
+      <input id="cmdk-filter" class="input-text" placeholder="Type command (Audit Repo, Hostile Sim, Quota Doctor, SARIF, OLED, AR/EN)...">
+      <div id="cmdk-list" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- PAIR QR MODAL -->
+  <div id="modal-qr" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong class="mono">MOBILE HARDWARE GATE PAIRING</strong>
+        <button class="btn" id="close-qr">CLOSE</button>
+      </div>
+      <div id="qr-container" style="display:flex;gap:16px;align-items:center;"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

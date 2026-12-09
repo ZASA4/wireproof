@@ -1,0 +1,16 @@
+{
+  "name": "WIREPROOF v1.0.0",
+  "short_name": "WIREPROOF",
+  "version": "1.0.0",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#F5F5F2",
+  "icons": [
+    {
+      "src": "/assets/badge-mcp-verified.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

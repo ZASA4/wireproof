@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.dylib
+*.so
+*.o
+.wireproof/
+.wireproof.lock.json
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.sarif
